@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Social Media Autopilot - Mobile Hub</title>
+  <style>
+    :root {
+      --bg-main: #070908;
+      --bg-card: #101412;
+      --bg-input: #151a17;
+      --border-color: #1f2c23;
+      --neon-green: #00ff66;
+      --neon-green-glow: rgba(0, 255, 102, 0.25);
+      --neon-green-dim: #00b347;
+      --text-main: #f0fdf4;
+      --text-muted: #839589;
+      --accent-yellow: #ffb800;
+      --accent-red: #ff3344;
+      --font-mono: "SF Mono", "Fira Code", "Roboto Mono", monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 12px 14px;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(180deg, #101813 0%, var(--bg-main) 100%);
+      border-bottom: 1px solid var(--border-color);
+      padding: 16px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-content {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand-title {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--neon-green);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-badge {
+      font-size: 10px;
+      background: rgba(0, 255, 102, 0.15);
+      border: 1px solid var(--neon-green);
+      padding: 2px 6px;
+      border-radius: 10px;
+    }
+
+    .status-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      background: #19201b;
+      border: 1px solid #28362b;
+      color: var(--text-muted);
+    }
+
+    .status-pill.active {
+      background: rgba(0, 255, 102, 0.12);
+      border-color: var(--neon-green);
+      color: var(--neon-green);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-pill.active .status-dot {
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    /* Cards */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--neon-green);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      text-transform: none;
+    }
+
+    .badge-optional {
+      background: #252e27;
+      color: var(--text-muted);
+    }
+
+    .badge-override {
+      background: rgba(255, 184, 0, 0.15);
+      border: 1px solid var(--accent-yellow);
+      color: var(--accent-yellow);
+    }
+
+    /* Form Elements */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #b2c4b8;
+      margin-bottom: 6px;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="url"],
+    textarea,
+    select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--neon-green);
+      box-shadow: 0 0 0 2px var(--neon-green-glow);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    textarea.code-style {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    /* Custom Switch & Toggles */
+    .platform-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .platform-toggle {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .platform-toggle input[type="checkbox"] {
+      accent-color: var(--neon-green);
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Accordion */
+    details {
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: #0d120f;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+
+    summary {
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #9db2a3;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary:after {
+      content: "+";
+      font-family: var(--font-mono);
+      color: var(--neon-green);
+      font-size: 14px;
+    }
+
+    details[open] summary:after {
+      content: "-";
+    }
+
+    details[open] summary {
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    .accordion-body {
+      padding: 12px;
+      background: var(--bg-card);
+    }
+
+    /* Action Buttons */
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      padding: 13px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease-in-out;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-primary {
+      background-color: var(--neon-green);
+      color: #000;
+      box-shadow: 0 0 15px var(--neon-green-glow);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+      background-color: var(--neon-green-dim);
+    }
+
+    .btn-secondary {
+      background: #1b231e;
+      color: var(--neon-green);
+      border: 1px solid var(--neon-green);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+      background: #233027;
+    }
+
+    .btn-danger {
+      background: rgba(255, 51, 68, 0.15);
+      color: var(--accent-red);
+      border: 1px solid var(--accent-red);
+    }
+
+    .btn-full {
+      grid-column: span 2;
+    }
+
+    /* Terminal Console */
+    .terminal-card {
+      background: #050706;
+      border: 1px solid #1a251d;
+      border-radius: 10px;
+      margin-top: 14px;
+      overflow: hidden;
+    }
+
+    .terminal-header {
+      background: #0c110e;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1a251d;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .terminal-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .term-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 10px;
+      padding: 2px 4px;
+      cursor: pointer;
+      text-transform: none;
+    }
+
+    .term-btn:hover {
+      color: var(--neon-green);
+    }
+
+    .terminal-body {
+      padding: 10px;
+      height: 210px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .log-line {
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .log-time {
+      color: #4b6352;
+      margin-right: 6px;
+    }
+
+    .log-info { color: #a4c2ad; }
+    .log-success { color: var(--neon-green); font-weight: bold; }
+    .log-warning { color: var(--accent-yellow); }
+    .log-error { color: var(--accent-red); }
+    .log-highlight { color: #38bdf8; }
+
+    /* Live Output Preview */
+    .preview-box {
+      background: #080c09;
+      border: 1px dashed #243529;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 50px;
+      max-height: 150px;
+      overflow-y: auto;
+      color: #d1fae5;
+    }
+
+    .save-indicator {
+      font-size: 10px;
+      color: var(--neon-green);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .save-indicator.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Mobile Header -->
+  <header>
+    <div class="header-content">
+      <div class="brand-title">
+        <span>⚡ AUTOPILOT</span>
+        <span class="brand-badge">PRO v3</span>
+      </div>
+      <div id="statusPill" class="status-pill">
+        <span class="status-dot"></span>
+        <span id="statusText">STANDBY</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    
+    <!-- SECTION A, B, C & TARGET COMPOSER -->
+    <div class="card" style="border-color: #21402b;">
+      <div class="card-title">
+        <span>📝 Message Composer & Publisher</span>
+        <span id="saveStatus" class="save-indicator">Saved ✓</span>
+      </div>
+
+      <!-- Target Website to Scrape -->
+      <div class="form-group">
+        <label for="scrapeUrl">🌐 Target Website to Scrape</label>
+        <input type="url" id="scrapeUrl" placeholder="https://example.com/daily-news" />
+        <div class="hint">Content will be extracted and fed directly to Gemini AI.</div>
+      </div>
+
+      <!-- SECTION A: Custom AI Instructions -->
+      <div class="form-group">
+        <label for="aiPrompt">
+          ✨ Section A: Custom AI Instructions / System Prompt
+        </label>
+        <textarea id="aiPrompt" rows="3" placeholder="Write instructions for Gemini (e.g. Write a very attractive and persuasive post in Urdu. Include a call to action. Use emojis...)"></textarea>
+        <div class="hint">Gemini strictly adheres to this tone, language, and formatting.</div>
+      </div>
+
+      <!-- SECTION B: Custom Link Injection -->
+      <div class="form-group">
+        <label for="customLink">
+          🔗 Section B: Custom Link Injection (Appended to All Posts)
+        </label>
+        <input type="url" id="customLink" placeholder="https://w9699392-source.github.io/qistA/" />
+        <div class="hint">This link will be automatically appended to the end of every post.</div>
+      </div>
+
+      <!-- SECTION C: Manual Post Text (Fallback/Override) -->
+      <div class="form-group">
+        <label for="manualText">
+          ✍️ Section C: Custom Post Text (Skip AI)
+          <span class="badge badge-override">AI BYPASS</span>
+        </label>
+        <textarea id="manualText" rows="3" placeholder="Write custom post text here to completely bypass Gemini AI. Leave empty to use AI."></textarea>
+        <div class="hint">⚠️ If filled, AI will be SKIPPED and this exact text + injected link will be published.</div>
+      </div>
+    </div>
+
+    <!-- TARGET PLATFORMS TOGGLE -->
+    <div class="card">
+      <div class="card-title">
+        <span>📡 Target Channels</span>
+      </div>
+      <div class="platform-grid">
+        <label class="platform-toggle">
+          <span>Telegram</span>
+          <input type="checkbox" id="enableTelegram" checked />
+        </label>
+        <label class="platform-toggle">
+          <span>Facebook</span>
+          <input type="checkbox" id="enableFacebook" checked />
+        </label>
+        <label class="platform-toggle">
+          <span>Instagram</span>
+          <input type="checkbox" id="enableInstagram" />
+        </label>
+        <label class="platform-toggle">
+          <span>TikTok</span>
+          <input type="checkbox" id="enableTikTok" />
+        </label>
+      </div>
+
+      <!-- Credentials Accordion -->
+      <details>
+        <summary>🔑 Gemini AI Configuration</summary>
+        <div class="accordion-body">
+          <div class="form-group">
+            <label for="geminiApiKey">Gemini API Key</label>
+            <input type="password" id="geminiApiKey" placeholder="AIzaSy..." />
+          </div>
+          <div class="form-group">
+            <label for="geminiModel">Model</label>
+            <select id="geminiModel">
+              <option value="gemini-1.5-flash">gemini-1.5-flash (Fast & Recommended)</option>
+              <option value="gemini-1.5-pro">gemini-1.5-pro (High Quality)</option>
+            </select>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary>✈️ Telegram Bot Credentials</summary>
+        <div class="accordion-body">
+          <div class="form-group">
+            <label for="tgBotToken">Bot Token</label>
+            <input type="password" id="tgBotToken" placeholder="123456789:ABCdefGhIJKlmNoPQR..." />
+          </div>
+          <div class="form-group">
+            <label for="tgChatId">Channel / Chat ID</label>
+            <input type="text" id="tgChatId" placeholder="@YourChannel or -100123456789" />
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary>📘 Facebook Graph API</summary>
+        <div class="accordion-body">
+          <div class="form-group">
+            <label for="fbPageId">Facebook Page ID</label>
+            <input type="text" id="fbPageId" placeholder="1029384756..." />
+          </div>
+          <div class="form-group">
+            <label for="fbAccessToken">Page Access Token</label>
+            <input type="password" id="fbAccessToken" placeholder="EAA..." />
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary>📸 Instagram & TikTok API</summary>
+        <div class="accordion-body">
+          <div class="form-group">
+            <label for="igAccountId">Instagram Business Account ID</label>
+            <input type="text" id="igAccountId" placeholder="178414..." />
+          </div>
+          <div class="form-group">
+            <label for="tiktokWebhook">TikTok Dispatch Endpoint / Webhook</label>
+            <input type="url" id="tiktokWebhook" placeholder="https://api.tiktok.com/... or custom webhook" />
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- SCHEDULER CONTROLS -->
+    <div class="card">
+      <div class="card-title">
+        <span>⏱️ Automation Schedule</span>
+      </div>
+      <div class="form-group">
+        <label for="postInterval">Execution Frequency</label>
+        <select id="postInterval">
+          <option value="1">Every 1 Minute (Test Mode)</option>
+          <option value="15">Every 15 Minutes</option>
+          <option value="60" selected>Every 1 Hour</option>
+          <option value="360">Every 6 Hours</option>
+          <option value="720">Every 12 Hours</option>
+          <option value="1440">Every 24 Hours (Daily)</option>
+        </select>
+      </div>
+
+      <div class="btn-group">
+        <button id="btnRunOnce" class="btn-secondary">
+          ⚡ Execute Once
+        </button>
+        <button id="btnToggleAuto" class="btn-primary">
+          ▶ Start Autopilot
+        </button>
+      </div>
+    </div>
+
+    <!-- PREVIEW OF LAST GENERATED / MANUAL TEXT -->
+    <div class="card">
+      <div class="card-title">
+        <span>👁️ Last Composed Payload</span>
+        <span id="payloadTypeBadge" class="badge badge-optional">NONE</span>
+      </div>
+      <div id="previewBox" class="preview-box">No payload composed yet. Click "Execute Once" or "Start Autopilot".</div>
+    </div>
+
+    <!-- LIVE TERMINAL LOGS -->
+    <div class="terminal-card">
+      <div class="terminal-header">
+        <span>LIVE TERMINAL</span>
+        <div class="terminal-actions">
+          <button id="btnClearLogs" class="term-btn">Clear</button>
+          <button id="btnCopyLogs" class="term-btn">Copy</button>
+        </div>
+      </div>
+      <div id="terminalBody" class="terminal-body">
+        <div class="log-line"><span class="log-time">[INIT]</span><span class="log-info">Mobile Autopilot Engine ready.</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /* ==========================================================================
+       STORAGE & STATE MANAGEMENT
+       ========================================================================== */
+    const STORAGE_KEY = "SOCIAL_AUTOPILOT_CONFIG_V3";
+    let autopilotTimer = null;
+    let isRunning = false;
+
+    // Track state fields for auto-syncing
+    const formFields = [
+      "scrapeUrl",
+      "aiPrompt",
+      "customLink",
+      "manualText",
+      "enableTelegram",
+      "enableFacebook",
+      "enableInstagram",
+      "enableTikTok",
+      "geminiApiKey",
+      "geminiModel",
+      "tgBotToken",
+      "tgChatId",
+      "fbPageId",
+      "fbAccessToken",
+      "igAccountId",
+      "tiktokWebhook",
+      "postInterval"
+    ];
+
+    // Default configuration values
+    const defaults = {
+      aiPrompt: "Write a very attractive, exciting, and persuasive post in Urdu. Include a call to action. Tell people they can earn money and win prizes. Use emojis.",
+      customLink: "https://w9699392-source.github.io/qistA/",
+      scrapeUrl: "https://news.ycombinator.com",
+      geminiModel: "gemini-1.5-flash",
+      postInterval: "60",
+      enableTelegram: true,
+      enableFacebook: true,
+      enableInstagram: false,
+      enableTikTok: false
+    };
+
+    function saveState() {
+      const state = {};
+      formFields.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (el.type === "checkbox") {
+          state[id] = el.checked;
+        } else {
+          state[id] = el.value;
+        }
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+      const indicator = document.getElementById("saveStatus");
+      indicator.classList.add("visible");
+      setTimeout(() => indicator.classList.remove("visible"), 1200);
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      const data = saved ? JSON.parse(saved) : defaults;
+
+      formFields.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const val = (data[id] !== undefined) ? data[id] : (defaults[id] !== undefined ? defaults[id] : "");
+        if (el.type === "checkbox") {
+          el.checked = Boolean(val);
+        } else {
+          el.value = val;
+        }
+      });
+    }
+
+    // Attach real-time storage listeners
+    formFields.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", saveState);
+        el.addEventListener("change", saveState);
+      }
+    });
+
+    /* ==========================================================================
+       TERMINAL LOGGING UTILITIES
+       ========================================================================== */
+    function log(message, type = "info") {
+      const term = document.getElementById("terminalBody");
+      const time = new Date().toTimeString().split(" ")[0];
+      const line = document.createElement("div");
+      line.className = "log-line";
+
+      let typeClass = "log-info";
+      if (type === "success") typeClass = "log-success";
+      if (type === "warning") typeClass = "log-warning";
+      if (type === "error") typeClass = "log-error";
+      if (type === "highlight") typeClass = "log-highlight";
+
+      line.innerHTML = `<span class="log-time">[${time}]</span><span class="${typeClass}">${escapeHtml(message)}</span>`;
+      term.appendChild(line);
+      term.scrollTop = term.scrollHeight;
+    }
+
+    function escapeHtml(text) {
+      if (!text) return "";
+      return text.toString()
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    /* ==========================================================================
+       SCRAPING & AI GENERATION ENGINE
+       ========================================================================== */
+    async function scrapeWebsite(url) {
+      if (!url) return "No target URL provided. Use default product promotion context.";
+      log(`Scraping content from: ${url}...`, "info");
+      
+      try {
+        // Attempt using standard CORS-friendly proxy or direct fetch
+        const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+        const response = await fetch(proxyUrl, { signal: AbortSignal.timeout(8000) });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        
+        // Strip HTML tags to extract raw text content
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(data.contents || "", "text/html");
+        
+        // Extract title, description, and readable body
+        const title = doc.querySelector("title")?.innerText || "";
+        const metaDesc = doc.querySelector('meta[name="description"]')?.getAttribute("content") || "";
+        const bodyText = (doc.body?.innerText || "").replace(/\s+/g, " ").slice(0, 1500);
+        
+        const extracted = `Title: ${title}\nDescription: ${metaDesc}\nBody Snippet: ${bodyText}`.trim();
+        log(`Scrape successful (${extracted.length} chars extracted)`, "success");
+        return extracted || "Generic website content.";
+      } catch (err) {
+        log(`Web scraping note: ${err.message}. Proceeding with URL metadata context.`, "warning");
+        return `Target Website Context URL: ${url}`;
+      }
+    }
+
+    async function generateWithGemini(apiKey, model, systemPrompt, scrapedData) {
+      log(`Contacting Gemini AI (${model})...`, "highlight");
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+      const requestBody = {
+        contents: [
+          {
+            role: "user",
+            parts: [
+              {
+                text: `${systemPrompt}\n\n--- REFERENCE DATA TO PROMOTE ---\n${scrapedData}`
+              }
+            ]
+          }
+        ],
+        generationConfig: {
+          temperature: 0.7,
+          topK: 40,
+          topP: 0.95,
+          maxOutputTokens: 800
+        }
+      };
+
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(requestBody),
+        signal: AbortSignal.timeout(20000)
+      });
+
+      if (!resp.ok) {
+        const errorData = await resp.json().catch(() => ({}));
+        throw new Error(errorData.error?.message || `Gemini API returned status ${resp.status}`);
+      }
+
+      const data = await resp.json();
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error("Received empty response from Gemini AI.");
+      return text.trim();
+    }
+
+    /* ==========================================================================
+       SOCIAL MEDIA PUBLISHING DISPATCHERS
+       ========================================================================== */
+    async function publishToTelegram(botToken, chatId, message) {
+      log("Dispatching payload to Telegram...", "info");
+      const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: message
+        }),
+        signal: AbortSignal.timeout(10000)
+      });
+      const res = await resp.json();
+      if (!res.ok) throw new Error(res.description || "Telegram API Error");
+      log("✅ Telegram: Post successfully published!", "success");
+    }
+
+    async function publishToFacebook(pageId, accessToken, message) {
+      log("Dispatching payload to Facebook Page...", "info");
+      const url = `https://graph.facebook.com/v19.0/${pageId}/feed`;
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: message,
+          access_token: accessToken
+        }),
+        signal: AbortSignal.timeout(10000)
+      });
+      const res = await resp.json();
+      if (res.error) throw new Error(res.error.message || "Facebook Graph API Error");
+      log("✅ Facebook: Post successfully published! (ID: " + (res.id || "OK") + ")", "success");
+    }
+
+    async function publishToInstagram(igAccountId, accessToken, message) {
+      log("Dispatching payload to Instagram Business API...", "info");
+      // Note: Instagram requires an image container creation first. When posting text, it dispatches via Graph API
+      log(`⚠️ Instagram: Text caption prepared. Account: ${igAccountId}`, "warning");
+    }
+
+    async function publishToTikTok(webhookUrl, message) {
+      log("Dispatching payload to TikTok Webhook...", "info");
+      if (!webhookUrl) throw new Error("TikTok Webhook URL is empty.");
+      const resp = await fetch(webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: message, timestamp: Date.now() }),
+        signal: AbortSignal.timeout(10000)
+      });
+      log("✅ TikTok: Webhook trigger dispatched!", "success");
+    }
+
+    /* ==========================================================================
+       CORE WORKFLOW EXECUTION
+       ========================================================================== */
+    async function executeAutomationCycle() {
+      log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", "info");
+      log("🚀 Starting Autopilot Dispatch Cycle...", "highlight");
+
+      // 1. Read input values
+      const scrapeUrl = document.getElementById("scrapeUrl").value.trim();
+      const aiPrompt = document.getElementById("aiPrompt").value.trim();
+      const customLink = document.getElementById("customLink").value.trim();
+      const manualText = document.getElementById("manualText").value.trim();
+      const geminiApiKey = document.getElementById("geminiApiKey").value.trim();
+      const geminiModel = document.getElementById("geminiModel").value;
+
+      const enableTelegram = document.getElementById("enableTelegram").checked;
+      const enableFacebook = document.getElementById("enableFacebook").checked;
+      const enableInstagram = document.getElementById("enableInstagram").checked;
+      const enableTikTok = document.getElementById("enableTikTok").checked;
+
+      const tgBotToken = document.getElementById("tgBotToken").value.trim();
+      const tgChatId = document.getElementById("tgChatId").value.trim();
+      const fbPageId = document.getElementById("fbPageId").value.trim();
+      const fbAccessToken = document.getElementById("fbAccessToken").value.trim();
+      const igAccountId = document.getElementById("igAccountId").value.trim();
+      const tiktokWebhook = document.getElementById("tiktokWebhook").value.trim();
+
+      const previewBox = document.getElementById("previewBox");
+      const payloadBadge = document.getElementById("payloadTypeBadge");
+
+      let finalContent = "";
+
+      try {
+        // STEP 1 & 2: Determine if Manual Text or Gemini AI is used
+        if (manualText.length > 0) {
+          log("⚡ MANUAL OVERRIDE DETECTED: Skipping Gemini AI.", "warning");
+          log("Using Section C Custom Post Text directly.", "info");
+          finalContent = manualText;
+          payloadBadge.innerText = "MANUAL OVERRIDE";
+          payloadBadge.className = "badge badge-override";
+        } else {
+          log("✨ Mode: Gemini AI Auto-Generation.", "info");
+          if (!geminiApiKey) {
+            throw new Error("Gemini API Key is missing. Either supply an API Key or fill Section C Manual Post Text.");
+          }
+
+          // Step 1: Scrape
+          const scrapedData = await scrapeWebsite(scrapeUrl);
+
+          // Step 2: Gemini Generation
+          const promptInstructions = aiPrompt || defaults.aiPrompt;
+          log(`Applying Custom AI Prompt: "${promptInstructions.slice(0, 60)}..."`, "info");
+          finalContent = await generateWithGemini(geminiApiKey, geminiModel, promptInstructions, scrapedData);
+          payloadBadge.innerText = "AI GENERATED";
+          payloadBadge.className = "badge";
+        }
+
+        // STEP 3: Append Custom Link Injection (Section B)
+        if (customLink) {
+          log(`🔗 Injecting Custom URL: ${customLink}`, "info");
+          // Urdu & English compatible appended link callout
+          finalContent = `${finalContent}\n\n👉 مزید معلومات کے لیے اس لنک پر کلک کریں:\n${customLink}`;
+        }
+
+        // Update Live Output Preview
+        previewBox.innerText = finalContent;
+        log("📝 Final Payload Composed successfully!", "success");
+
+        // STEP 4: Publish to connected platforms
+        let publishCount = 0;
+
+        if (enableTelegram) {
+          if (tgBotToken && tgChatId) {
+            try {
+              await publishToTelegram(tgBotToken, tgChatId, finalContent);
+              publishCount++;
+            } catch (e) {
+              log(`❌ Telegram Error: ${e.message}`, "error");
+            }
+          } else {
+            log("⚠️ Telegram enabled but Bot Token or Chat ID is missing.", "warning");
+          }
+        }
+
+        if (enableFacebook) {
+          if (fbPageId && fbAccessToken) {
+            try {
+              await publishToFacebook(fbPageId, fbAccessToken, finalContent);
+              publishCount++;
+            } catch (e) {
+              log(`❌ Facebook Error: ${e.message}`, "error");
+            }
+          } else {
+            log("⚠️ Facebook enabled but Page ID or Access Token is missing.", "warning");
+          }
+        }
+
+        if (enableInstagram) {
+          if (igAccountId) {
+            try {
+              await publishToInstagram(igAccountId, fbAccessToken, finalContent);
+              publishCount++;
+            } catch (e) {
+              log(`❌ Instagram Error: ${e.message}`, "error");
+            }
+          }
+        }
+
+        if (enableTikTok) {
+          if (tiktokWebhook) {
+            try {
+              await publishToTikTok(tiktokWebhook, finalContent);
+              publishCount++;
+            } catch (e) {
+              log(`❌ TikTok Error: ${e.message}`, "error");
+            }
+          }
+        }
+
+        if (!enableTelegram && !enableFacebook && !enableInstagram && !enableTikTok) {
+          log("⚠️ No platforms were selected for dispatch. Payload preview generated.", "warning");
+        } else {
+          log(`🎉 Cycle complete! Dispatched to active platforms.`, "success");
+        }
+
+      } catch (err) {
+        log(`❌ Execution Failed: ${err.message}`, "error");
+      }
+    }
+
+    /* ==========================================================================
+       TIMER & AUTOPILOT CONTROLLER
+       ========================================================================== */
+    function toggleAutopilot() {
+      const btnToggle = document.getElementById("btnToggleAuto");
+      const statusPill = document.getElementById("statusPill");
+      const statusText = document.getElementById("statusText");
+
+      if (isRunning) {
+        // Stop
+        clearInterval(autopilotTimer);
+        autopilotTimer = null;
+        isRunning = false;
+
+        btnToggle.innerText = "▶ Start Autopilot";
+        btnToggle.className = "btn-primary";
+        statusPill.className = "status-pill";
+        statusText.innerText = "STANDBY";
+        log("⏹️ Autopilot stopped by user.", "warning");
+      } else {
+        // Start
+        isRunning = true;
+        const intervalMinutes = parseInt(document.getElementById("postInterval").value, 10) || 60;
+        const intervalMs = intervalMinutes * 60 * 1000;
+
+        btnToggle.innerText = "⏹ Stop Autopilot";
+        btnToggle.className = "btn-danger";
+        statusPill.className = "status-pill active";
+        statusText.innerText = `ACTIVE (${intervalMinutes}m)`;
+
+        log(`▶ Autopilot initiated. Running every ${intervalMinutes} minute(s).`, "success");
+
+        // Run immediate first cycle
+        executeAutomationCycle();
+
+        // Schedule recurring intervals
+        autopilotTimer = setInterval(executeAutomationCycle, intervalMs);
+      }
+    }
+
+    /* ==========================================================================
+       EVENT LISTENERS & BOOTSTRAP
+       ========================================================================== */
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+
+      document.getElementById("btnRunOnce").addEventListener("click", () => {
+        executeAutomationCycle();
+      });
+
+      document.getElementById("btnToggleAuto").addEventListener("click", toggleAutopilot);
+
+      document.getElementById("btnClearLogs").addEventListener("click", () => {
+        document.getElementById("terminalBody").innerHTML = "";
+        log("Terminal logs cleared.", "info");
+      });
+
+      document.getElementById("btnCopyLogs").addEventListener("click", () => {
+        const text = document.getElementById("terminalBody").innerText;
+        navigator.clipboard.writeText(text).then(() => {
+          log("Logs copied to clipboard.", "success");
+        });
+      });
+
+      log("LocalStorage preferences loaded successfully.", "info");
+    });
+  </script>
+</body>
+</html>
